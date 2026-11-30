@@ -20,7 +20,7 @@ html, body {
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip 不产生滚动容器，保证工具栏 sticky 可用 */
 }
 
 body { padding: 12px; max-width: 560px; margin: 0 auto; touch-action: manipulation; }
@@ -42,7 +42,15 @@ body { padding: 12px; max-width: 560px; margin: 0 auto; touch-action: manipulati
 }
 
 /* 工具栏 + 历史记录 */
-.app-toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.app-toolbar {
+  display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px;
+  position: sticky; top: 0; z-index: 20;
+  padding: 8px 0; background: var(--bg);
+}
+.app-toolbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
+  background: linear-gradient(var(--bg), transparent); pointer-events: none;
+}
 .btn-tool {
   background: var(--panel); color: var(--text); border: 1px solid var(--border);
   border-radius: 16px; padding: 7px 16px; font-size: 13px; cursor: pointer;
@@ -611,3 +619,8 @@ input, textarea, select { font-size: 16px; }
 /* 空正文/截断提示与重试 */
 .interp-retry { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .interp-retry .btn-fu { flex: 1 1 auto; min-width: 140px; }
+
+/* 旧版 Safari 不支持 overflow:clip 时退回 hidden（横向不漂移优先，此时工具栏不吸顶） */
+@supports not (overflow: clip) {
+  html, body { overflow-x: hidden; }
+}

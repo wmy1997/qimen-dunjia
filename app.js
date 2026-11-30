@@ -703,6 +703,13 @@
     if (view) view.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // 「新起一卦」：回到起卦区并清空上一问的问题（现状描述保留，常可复用）
+  function newCast() {
+    askAgain();
+    var q = document.getElementById('question');
+    if (q) q.value = '';
+  }
+
   function showAskAgain(show) {
     var row = document.getElementById('askAgainRow');
     if (row) row.classList.toggle('u-hidden', !show);
@@ -1004,6 +1011,7 @@
           currentYaoValues = (e.yaoValues || []).slice();
           restoreInterp(e);
           document.getElementById('historyPanel').classList.add('u-hidden');
+          showAskAgain(true);
           var v = document.getElementById('liuyaoView');
           if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
@@ -2006,6 +2014,12 @@
     initSystemTabs();
     var btnAgain = document.getElementById('btnAskAgain');
     if (btnAgain) btnAgain.addEventListener('click', askAgain);
+    var btnNew = document.getElementById('btnNewCast');
+    if (btnNew) btnNew.addEventListener('click', newCast);
+    var btnClose = document.getElementById('btnCloseHistory');
+    if (btnClose) btnClose.addEventListener('click', function () {
+      document.getElementById('historyPanel').classList.add('u-hidden');
+    });
     initSettings();
     initFollowup();
     var interpOutEl = document.getElementById('interpOut');
@@ -2030,7 +2044,7 @@
 
   // —— 版本与自动更新 ——
   // 每次发布同时改这里（vNN · YYMMDD）和 sw.js 的 CACHE（qimen-vNN），两处必须一致
-  var APP_VER = 'v20 · 261125';
+  var APP_VER = 'v21 · 261130';
 
   function showUpdateToast(show) {
     var t = document.getElementById('updateToast');
